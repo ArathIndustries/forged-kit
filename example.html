@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>forged-kit — component demo</title>
+  <link rel="stylesheet" href="forged.css">
+  <style>
+    /* Demo-page layout only — not part of the kit */
+    .demo-main { width: 100%; max-width: var(--fk-container-max); margin: 0 auto; padding: 3rem var(--fk-pad-x); box-sizing: border-box; }
+    .demo-section { margin-bottom: var(--fk-gap); }
+    .demo-label { font-family: var(--fk-font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fk-text-dim); margin: 0 0 0.75rem; }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    .demo-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.75rem; }
+    .demo-swatch { border: 1px solid var(--fk-border-neutral); border-radius: var(--fk-radius-sm); padding: 0.5rem; font-family: var(--fk-font-mono); font-size: 0.7rem; color: var(--fk-text-dim); }
+    .demo-swatch b { display: block; height: 2rem; border-radius: var(--fk-radius-sm); margin-bottom: 0.4rem; }
+    .demo-main h1, .demo-main h2 { font-family: var(--fk-font-mono); }
+    .demo-main h1 { color: var(--fk-accent); text-shadow: var(--fk-glow-text); }
+    .demo-main p { color: var(--fk-text-dim); }
+  </style>
+</head>
+<body class="fk-page">
+
+  <header class="fk-header">
+    <span class="fk-header-title">Example Tool</span>
+    <a class="fk-header-link" href="https://www.arath.site/forged/tools">Forged Tools</a>
+  </header>
+
+  <main class="demo-main">
+    <h1>forged-kit demo</h1>
+    <p>Every component class in the kit, rendered against the extracted arath.site tokens. Dark-only, matching the site.</p>
+
+    <section class="demo-section">
+      <p class="demo-label">fk-card</p>
+      <article class="fk-card">
+        <div class="demo-row" style="margin-bottom: 0.5rem;">
+          <h2 style="margin: 0; font-size: 1.25rem; color: var(--fk-text);">Statics Tutor</h2>
+          <span class="fk-chip fk-chip-preview">early preview</span>
+        </div>
+        <p style="font-size: 0.875rem; margin: 0 0 1rem;">Interactive statics problem sets built on a pure-JS exact solver with a reactive SVG viewer.</p>
+        <div class="demo-row">
+          <span class="fk-chip">JavaScript</span>
+          <span class="fk-chip">SVG</span>
+          <span class="fk-chip">Exact solver</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="demo-section">
+      <p class="demo-label">fk-chip &amp; fk-chip-preview</p>
+      <div class="demo-row">
+        <span class="fk-chip">tag chip</span>
+        <span class="fk-chip fk-chip-preview">early preview</span>
+      </div>
+    </section>
+
+    <section class="demo-section">
+      <p class="demo-label">fk-btn &amp; fk-btn-filled</p>
+      <div class="demo-row">
+        <a class="fk-btn" href="#">Code</a>
+        <a class="fk-btn-filled" href="#">Visit</a>
+        <button class="fk-btn" type="button">button element</button>
+        <button class="fk-btn-filled" type="button">button element</button>
+      </div>
+    </section>
+
+    <section class="demo-section">
+      <p class="demo-label">Core color tokens</p>
+      <div class="demo-swatches">
+        <div class="demo-swatch"><b style="background: var(--fk-bg);"></b>--fk-bg</div>
+        <div class="demo-swatch"><b style="background: var(--fk-surface);"></b>--fk-surface</div>
+        <div class="demo-swatch"><b style="background: var(--fk-card-bg);"></b>--fk-card-bg</div>
+        <div class="demo-swatch"><b style="background: var(--fk-text);"></b>--fk-text</div>
+        <div class="demo-swatch"><b style="background: var(--fk-text-dim);"></b>--fk-text-dim</div>
+        <div class="demo-swatch"><b style="background: var(--fk-accent);"></b>--fk-accent</div>
+        <div class="demo-swatch"><b style="background: var(--fk-accent-deep);"></b>--fk-accent-deep</div>
+        <div class="demo-swatch"><b style="background: var(--fk-chip-bg);"></b>--fk-chip-bg</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fk-footer">
+    <a href="https://www.arath.site">A Forged Tool &middot; &copy; Arath Industries</a>
+  </footer>
+
+</body>
+</html>

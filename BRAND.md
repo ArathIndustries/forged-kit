@@ -1,0 +1,94 @@
+# forged-kit — Arath Industries brand spec for Forged Tools
+
+Purpose: a single CSS file (`forged.css`, no build step, no external requests) that lets a
+standalone tool repo (static GitHub Pages site) adopt the arath.site brand chrome without
+importing the portfolio site's Tailwind pipeline.
+
+**Upstream source of truth: the portfolio-website repo**
+(`Automation_Station/Projects/portfolio-website/`, deployed at https://www.arath.site).
+Every value below was extracted from that source, not invented. If the site's design
+changes, this kit follows; the kit never leads.
+
+**Theming: the site is dark-only.** `globals.css` defines no light theme and no
+`prefers-color-scheme` handling; `body` background is hardcoded `#030201`. The kit is
+therefore dark-only.
+
+## Token table
+
+Provenance paths are relative to `portfolio-website/src/`.
+
+| Token | Value | Provenance |
+|---|---|---|
+| `--fk-bg` | `#030201` | `app/globals.css` `body` |
+| `--fk-surface` | `#090706` | `app/globals.css` `:root --background`; `components/Header.tsx` `bg-[#090706]/80` |
+| `--fk-card-bg` | `rgba(13,11,10,0.6)` | `app/globals.css` `.neon-card` |
+| `--fk-card-bg-tint` | `rgba(255,136,0,0.02)` | `app/forged/tools/page.tsx` card `bg-[rgba(255,136,0,0.02)]` |
+| `--fk-text` | `#e0e0e0` | `app/globals.css` `:root --foreground` |
+| `--fk-text-dim` | `#9ca3af` | Tailwind `text-gray-400`, used site-wide for body copy |
+| `--fk-text-faint` | `rgba(255,255,255,0.35)` | `app/globals.css` `.white-neon` color |
+| `--fk-accent` | `#FF8800` | `app/globals.css` `:root --neon` |
+| `--fk-accent-deep` | `#994400` | `app/globals.css` `:root --neon-deep` |
+| `--fk-accent-rgb` | `255, 136, 0` | `app/globals.css` `:root --neon-r/g/b` |
+| `--fk-accent-dim` | `rgba(255,136,0,0.7)` | `app/forged/tools/page.tsx` chip `color` |
+| `--fk-accent-faint` | `rgba(255,136,0,0.35)` | `components/Footer.tsx` copyright color |
+| `--fk-border-neutral` | `rgba(255,255,255,0.06)` | `app/globals.css` `.neon-card` border |
+| `--fk-border-faint` | `rgba(255,136,0,0.08)` | `components/Header.tsx` `borderBottom` |
+| `--fk-border-soft` | `rgba(255,136,0,0.12)` | `app/forged/tools/page.tsx` card border |
+| `--fk-border-strong` | `rgba(255,136,0,0.35)` | `app/forged/tools/page.tsx` card hover border |
+| `--fk-chip-bg` | `rgba(255,136,0,0.08)` | `app/forged/tools/page.tsx` chip `background` |
+| `--fk-btn-filled-bg` | `rgba(255,136,0,0.2)` | `app/globals.css` `.neon-btn-filled` |
+| `--fk-btn-filled-bg-hover` | `rgba(255,136,0,0.35)` | `app/globals.css` `.neon-btn-filled:hover` |
+| `--fk-btn-bg-hover` | `rgba(255,136,0,0.15)` | `app/globals.css` `.neon-btn:hover` |
+| `--fk-font-sans` | Inter + system fallbacks | `app/layout.tsx` (`next/font` Inter → `--font-inter`) |
+| `--fk-font-mono` | JetBrains Mono + system fallbacks | `app/layout.tsx` (`next/font` JetBrains_Mono); `globals.css` `h1,h2,h3` |
+| `--fk-radius-sm` | `0.25rem` | Tailwind `rounded` on chips (`app/forged/tools/page.tsx`) |
+| `--fk-radius-btn` | `0.375rem` | `app/globals.css` `.neon-btn` `border-radius` |
+| `--fk-radius-card` | `0.5rem` | `app/globals.css` `.neon-card`; Tailwind `rounded-lg` on tool cards |
+| `--fk-glow-btn` / `-hover` | see `forged.css` | `app/globals.css` `.neon-btn` / `:hover` box-shadow |
+| `--fk-glow-btn-filled` / `-hover` | see `forged.css` | `app/globals.css` `.neon-btn-filled` / `:hover` |
+| `--fk-glow-card-hover` | see `forged.css` | `app/globals.css` `.neon-card:hover` |
+| `--fk-glow-divider` | see `forged.css` | `app/globals.css` `.neon-divider`; `components/Footer.tsx` divider |
+| `--fk-glow-text` | see `forged.css` | `app/globals.css` `.neon-text` text-shadow |
+| `--fk-container-max` | `64rem` | site containers range `max-w-3xl` (48rem) to `max-w-5xl` (64rem) |
+| `--fk-pad-x` | `1rem` | Tailwind `px-4` base container padding |
+| `--fk-card-pad` | `1.5rem` | Tailwind `p-6` on tool cards |
+| `--fk-gap` | `1.5rem` | Tailwind `space-y-6` between tool cards |
+
+Fonts: the kit ships no webfont. On a static Pages site the stacks resolve to Inter /
+JetBrains Mono only if the tool loads them itself (self-hosted or Google Fonts `<link>`);
+otherwise system-ui / ui-monospace render. Both outcomes are acceptable; the mono/sans
+split carries the brand more than the exact face.
+
+## Component class API
+
+| Class | Element | Purpose |
+|---|---|---|
+| `.fk-page` | `<body>` or top wrapper | Dark canvas: background, text color, sans stack, column flex (pins footer) |
+| `.fk-header` | `<header>` | Slim sticky top band, blurred surface, faint orange hairline bottom |
+| `.fk-header-title` | child of header | Tool name, mono bold, neon glow |
+| `.fk-header-link` | child of header | Right-side link → https://www.arath.site/forged/tools |
+| `.fk-card` | `<article>`/`<div>` | Panel: dark fill, soft orange border, glow on hover |
+| `.fk-chip` | `<span>` | Small mono tag (orange tint fill, dim orange text) |
+| `.fk-chip-preview` | `<span>` with `.fk-chip` | Status variant ("early preview"): adds hairline accent border. Note: on the live site status and tag chips share identical styling; the border is a kit-level differentiator |
+| `.fk-btn` | `<a>`/`<button>` | Outline neon button (site `neon-btn`) |
+| `.fk-btn-filled` | `<a>`/`<button>` | Filled neon button (site `neon-btn-filled`) |
+| `.fk-footer` | `<footer>` | Maker's mark: gradient hairline divider, mono text "A Forged Tool · © Arath Industries" linking to https://www.arath.site |
+
+## Usage rules
+
+A tool counts as **dressed** when it adopts:
+
+1. `.fk-page` on its body/wrapper (background + text tokens),
+2. `.fk-header` with the tool name and the "Forged Tools" link,
+3. `.fk-footer` maker's mark,
+4. the accent family (`--fk-accent*`, `--fk-border-*`) on its own chrome —
+   nav, primary buttons, section headers.
+
+**Stays tool-local:** domain visualization styling (truss diagrams, simplex tableaus,
+plots, KaTeX output), the tool's own layout system, and any large existing stylesheet.
+The kit deliberately styles nothing outside `.fk-*` selectors, so it can be added to a
+tool without overriding existing rules. Load order does not matter; specificity is
+single-class throughout.
+
+**Not in scope by design:** brick-wall/grain textures, neon flicker animation, mouse-glow,
+white-neon surge effects — those are portfolio-site atmosphere, too heavy for tool chrome.
