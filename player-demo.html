@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>forged-kit — step-player demo</title>
+
+  <!-- 1. brand tokens + components -->
+  <link rel="stylesheet" href="forged.css">
+  <!-- 2. player chrome + highlight classes -->
+  <link rel="stylesheet" href="step-player.css">
+  <!-- 3. KaTeX (host page's choice; the player only uses it if present) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- 4. the player -->
+  <script defer src="step-player.js"></script>
+
+  <style>
+    /* Demo-page layout + demo "canvas" styling only — not part of the kit.
+       A real tool replaces this canvas with its own visualization. */
+    .demo-main {
+      width: 100%;
+      max-width: var(--fk-container-max);
+      margin: 0 auto;
+      padding: 2.5rem var(--fk-pad-x) 3rem;
+      box-sizing: border-box;
+      display: grid;
+      gap: var(--fk-gap);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    @media (max-width: 44rem) {
+      .demo-main { grid-template-columns: minmax(0, 1fr); }
+    }
+    .demo-intro { grid-column: 1 / -1; }
+    .demo-intro h1 {
+      margin: 0 0 0.5rem;
+      font-family: var(--fk-font-mono);
+      font-size: 1.5rem;
+      color: var(--fk-accent);
+      text-shadow: var(--fk-glow-text);
+    }
+    .demo-intro p { margin: 0; color: var(--fk-text-dim); font-size: 0.9375rem; }
+
+    /* domain canvas: a div grid of equation lines addressed by data-fk-target */
+    .demo-canvas { display: grid; gap: 0.75rem; }
+    .eq-line {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 0.875rem;
+      border: 1px solid var(--fk-border-neutral);
+      border-radius: var(--fk-radius-sm);
+      background: var(--fk-card-bg-tint);
+    }
+    .eq-line[hidden] { display: none; }
+    .eq-tag {
+      font-family: var(--fk-font-mono);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--fk-text-faint);
+    }
+    .eq-math { font-size: 1.0625rem; color: var(--fk-text); }
+  </style>
+</head>
+<body class="fk-page">
+
+  <header class="fk-header">
+    <span class="fk-header-title">Step Player Demo</span>
+    <a class="fk-header-link" href="https://www.arath.site/forged/tools">Forged Tools</a>
+  </header>
+
+  <main class="demo-main">
+    <div class="demo-intro">
+      <h1>step-player reference demo</h1>
+      <p>
+        A canned StepScript (solving 2x&nbsp;+&nbsp;3&nbsp;=&nbsp;11) driving the shared player.
+        Left: the domain canvas — plain divs addressed via <code>data-fk-target</code>,
+        drawn by the render callback. Right: the player chrome, which owns navigation,
+        narration, progress, and concept links. See PLAYER.md for the contract.
+      </p>
+    </div>
+
+    <!-- DOMAIN CANVAS — owned by the demo "domain", never touched by the player -->
+    <section id="demo-canvas" class="fk-card demo-canvas" aria-label="Worked solution canvas">
+      <div class="eq-line" data-fk-target="line-start" hidden>
+        <span class="eq-tag">start</span>
+        <span class="eq-math">\(2x + 3 = 11\)</span>
+      </div>
+      <div class="eq-line" data-fk-target="line-sub" hidden>
+        <span class="eq-tag">&minus;3 both sides</span>
+        <span class="eq-math">\(2x = 8\)</span>
+      </div>
+      <div class="eq-line" data-fk-target="line-div" hidden>
+        <span class="eq-tag">&divide;2 both sides</span>
+        <span class="eq-math">\(x = 4\)</span>
+      </div>
+      <div class="eq-line" data-fk-target="line-check" hidden>
+        <span class="eq-tag">check</span>
+        <span class="eq-math">\(2(4) + 3 = 11\ \checkmark\)</span>
+      </div>
+    </section>
+
+    <!-- PLAYER — FkStepPlayer.mount builds its chrome in here -->
+    <section id="demo-player" aria-label="Step player"></section>
+  </main>
+
+  <footer class="fk-footer">
+    <a href="https://www.arath.site">A Forged Tool &middot; &copy; Arath Industries</a>
+  </footer>
+
+  <script>
+  "use strict";
+  /* In a real tool this script is emitted deterministically by the engine.
+     Here it is canned so the demo proves the contract without domain code.
+     Concept URLs verified HTTP 200 on 2026-07-19. */
+  var DEMO_SCRIPT = {
+    tool: "player-demo",
+    problemId: "linear-2x-plus-3",
+    title: "Solve 2x + 3 = 11",
+    concepts: {
+      "linear-equation": {
+        label: "Linear equation",
+        url: "https://en.wikipedia.org/wiki/Linear_equation"
+      },
+      "inverse-operations": {
+        label: "Elementary algebra",
+        url: "https://en.wikipedia.org/wiki/Elementary_algebra"
+      },
+      "solution-check": {
+        label: "Equation solving",
+        url: "https://en.wikipedia.org/wiki/Equation_solving"
+      }
+    },
+    steps: [
+      {
+        id: "read",
+        title: "Read the equation",
+        narration: "<p>The problem is the linear equation \\(2x + 3 = 11\\). " +
+          "The goal is to find the value of \\(x\\) that makes both sides equal.</p>",
+        concepts: ["linear-equation"],
+        highlights: [{ target: "line-start", kind: "focus" }],
+        payload: { visibleLines: 1 }
+      },
+      {
+        id: "subtract",
+        title: "Isolate the variable term",
+        narration: "<p>Subtract \\(3\\) from both sides to remove the constant " +
+          "from the left: \\(2x + 3 - 3 = 11 - 3\\), giving \\(2x = 8\\).</p>",
+        concepts: ["inverse-operations"],
+        highlights: [
+          { target: "line-start", kind: "dim" },
+          { target: "line-sub", kind: "reveal" }
+        ],
+        payload: { visibleLines: 2 }
+      },
+      {
+        id: "divide",
+        title: "Solve for x",
+        narration: "<p>Divide both sides by the coefficient \\(2\\): " +
+          "\\(\\dfrac{2x}{2} = \\dfrac{8}{2}\\), so \\(x = 4\\).</p>",
+        concepts: ["inverse-operations"],
+        highlights: [
+          { target: "line-start", kind: "dim" },
+          { target: "line-sub", kind: "dim" },
+          { target: "line-div", kind: "reveal" }
+        ],
+        payload: { visibleLines: 3 }
+      },
+      {
+        id: "state",
+        title: "State the solution",
+        narration: "<p>The solution is \\(x = 4\\). A linear equation in one " +
+          "variable with a nonzero coefficient has exactly one solution.</p>",
+        concepts: ["linear-equation"],
+        highlights: [
+          { target: "line-start", kind: "dim" },
+          { target: "line-sub", kind: "dim" },
+          { target: "line-div", kind: "pulse" }
+        ],
+        payload: { visibleLines: 3 }
+      },
+      {
+        id: "check",
+        title: "Verify by substitution",
+        narration: "<p>Substitute \\(x = 4\\) into the original equation: " +
+          "\\(2(4) + 3 = 8 + 3 = 11\\). Both sides match, so \\(x = 4\\) " +
+          "is verified.</p>",
+        concepts: ["solution-check"],
+        highlights: [
+          { target: "line-start", kind: "dim" },
+          { target: "line-sub", kind: "dim" },
+          { target: "line-div", kind: "dim" },
+          { target: "line-check", kind: "reveal" }
+        ],
+        payload: { visibleLines: 4 }
+      }
+    ]
+  };
+
+  /* Domain wiring: everything below is what a tool implements.
+     Deferred scripts (KaTeX, step-player.js) run before DOMContentLoaded,
+     so FkStepPlayer and renderMathInElement exist here. */
+  document.addEventListener("DOMContentLoaded", function () {
+    var canvas = document.getElementById("demo-canvas");
+    var lines = canvas.querySelectorAll(".eq-line");
+
+    /* render the canvas math once up front (hidden lines render fine) */
+    if (typeof window.renderMathInElement === "function") {
+      window.renderMathInElement(canvas, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+
+    FkStepPlayer.mount(document.getElementById("demo-player"), DEMO_SCRIPT, {
+      /* The render callback is the domain's whole job:
+         interpret payload, draw the canvas, optionally apply highlights. */
+      render: function (step, index, prevIndex) {
+        var visible = (step.payload && step.payload.visibleLines) || 0;
+        for (var i = 0; i < lines.length; i++) {
+          lines[i].hidden = i >= visible;
+        }
+        FkStepPlayer.applyHighlights(canvas, step.highlights);
+        void prevIndex; /* unused here; real tools may animate transitions */
+      },
+      onConcept: function (key) {
+        /* optional hook: real tools might log usage here */
+        void key;
+      }
+    });
+  });
+  </script>
+
+</body>
+</html>

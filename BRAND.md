@@ -92,3 +92,12 @@ single-class throughout.
 
 **Not in scope by design:** brick-wall/grain textures, neon flicker animation, mouse-glow,
 white-neon surge effects — those are portfolio-site atmosphere, too heavy for tool chrome.
+
+## Interaction contract — step player
+
+The kit now covers interaction as well as look. Tools whose engines emit worked
+step-by-step solutions present them through the shared step player:
+`step-player.js` + `step-player.css` (vendored alongside `forged.css`), driven by a
+StepScript JSON document. Contract spec, script format, player API, and the
+`fk-hl-*` highlight classes: **[PLAYER.md](PLAYER.md)**. End-to-end reference page:
+[`player-demo.html`](player-demo.html).
