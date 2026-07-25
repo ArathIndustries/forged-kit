@@ -42,6 +42,13 @@
       text-shadow: var(--fk-glow-text);
     }
     .demo-intro p { margin: 0; color: var(--fk-text-dim); font-size: 0.9375rem; }
+    .demo-intro h2 {
+      margin: 1.5rem 0 0.5rem;
+      font-family: var(--fk-font-mono);
+      font-size: 1.125rem;
+      color: var(--fk-accent);
+      text-shadow: var(--fk-glow-text);
+    }
 
     /* domain canvas: a div grid of equation lines addressed by data-fk-target */
     .demo-canvas { display: grid; gap: 0.75rem; }
@@ -106,6 +113,38 @@
 
     <!-- PLAYER — FkStepPlayer.mount builds its chrome in here -->
     <section id="demo-player" aria-label="Step player"></section>
+
+    <!-- SECOND PLAYER — exercises multi-player keyboard routing.
+         Arrow keys drive exactly one player: the one containing the event
+         target, else the last player clicked or focused, else the first. -->
+    <div class="demo-intro">
+      <h2>second player — keyboard routing</h2>
+      <p>
+        A second, independent 3-step script (solving x&nbsp;/&nbsp;4&nbsp;=&nbsp;3).
+        With two players mounted, ArrowLeft / ArrowRight advance only one of them:
+        click or tab into a player to make it the arrow-key target. Before any
+        click, arrows drive the first-mounted player above.
+      </p>
+    </div>
+
+    <!-- SECOND DOMAIN CANVAS -->
+    <section id="demo-canvas-2" class="fk-card demo-canvas" aria-label="Second worked solution canvas">
+      <div class="eq-line" data-fk-target="line2-start" hidden>
+        <span class="eq-tag">start</span>
+        <span class="eq-math">\(\dfrac{x}{4} = 3\)</span>
+      </div>
+      <div class="eq-line" data-fk-target="line2-mul" hidden>
+        <span class="eq-tag">&times;4 both sides</span>
+        <span class="eq-math">\(x = 12\)</span>
+      </div>
+      <div class="eq-line" data-fk-target="line2-check" hidden>
+        <span class="eq-tag">check</span>
+        <span class="eq-math">\(\dfrac{12}{4} = 3\ \checkmark\)</span>
+      </div>
+    </section>
+
+    <!-- SECOND PLAYER CHROME -->
+    <section id="demo-player-2" aria-label="Second step player"></section>
   </main>
 
   <footer class="fk-footer">
@@ -201,41 +240,102 @@
     ]
   };
 
+  /* Second canned script: 3 steps, its own player. Same concept URLs as
+     above (already verified); no new outbound links introduced. */
+  var DEMO_SCRIPT_2 = {
+    tool: "player-demo",
+    problemId: "linear-x-over-4",
+    title: "Solve x / 4 = 3",
+    concepts: {
+      "linear-equation": {
+        label: "Linear equation",
+        url: "https://en.wikipedia.org/wiki/Linear_equation"
+      },
+      "solution-check": {
+        label: "Equation solving",
+        url: "https://en.wikipedia.org/wiki/Equation_solving"
+      }
+    },
+    steps: [
+      {
+        id: "read",
+        title: "Read the equation",
+        narration: "<p>The second problem is \\(\\dfrac{x}{4} = 3\\). This player " +
+          "navigates independently of the one above.</p>",
+        concepts: ["linear-equation"],
+        highlights: [{ target: "line2-start", kind: "focus" }],
+        payload: { visibleLines: 1 }
+      },
+      {
+        id: "multiply",
+        title: "Undo the division",
+        narration: "<p>Multiply both sides by \\(4\\): " +
+          "\\(4 \\cdot \\dfrac{x}{4} = 4 \\cdot 3\\), giving \\(x = 12\\).</p>",
+        concepts: ["linear-equation"],
+        highlights: [
+          { target: "line2-start", kind: "dim" },
+          { target: "line2-mul", kind: "reveal" }
+        ],
+        payload: { visibleLines: 2 }
+      },
+      {
+        id: "check",
+        title: "Verify by substitution",
+        narration: "<p>Substitute \\(x = 12\\) into the original equation: " +
+          "\\(\\dfrac{12}{4} = 3\\). Both sides match, so \\(x = 12\\) is verified.</p>",
+        concepts: ["solution-check"],
+        highlights: [
+          { target: "line2-start", kind: "dim" },
+          { target: "line2-mul", kind: "dim" },
+          { target: "line2-check", kind: "reveal" }
+        ],
+        payload: { visibleLines: 3 }
+      }
+    ]
+  };
+
   /* Domain wiring: everything below is what a tool implements.
      Deferred scripts (KaTeX, step-player.js) run before DOMContentLoaded,
      so FkStepPlayer and renderMathInElement exist here. */
   document.addEventListener("DOMContentLoaded", function () {
-    var canvas = document.getElementById("demo-canvas");
-    var lines = canvas.querySelectorAll(".eq-line");
 
-    /* render the canvas math once up front (hidden lines render fine) */
-    if (typeof window.renderMathInElement === "function") {
-      window.renderMathInElement(canvas, {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "\\[", right: "\\]", display: true },
-          { left: "\\(", right: "\\)", display: false }
-        ],
-        throwOnError: false
+    /* One wiring routine per player: render the canvas math up front
+       (hidden lines render fine), then mount the player on it. */
+    function wire(canvasId, playerId, script) {
+      var canvas = document.getElementById(canvasId);
+      var lines = canvas.querySelectorAll(".eq-line");
+
+      if (typeof window.renderMathInElement === "function") {
+        window.renderMathInElement(canvas, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      FkStepPlayer.mount(document.getElementById(playerId), script, {
+        /* The render callback is the domain's whole job:
+           interpret payload, draw the canvas, optionally apply highlights. */
+        render: function (step, index, prevIndex) {
+          var visible = (step.payload && step.payload.visibleLines) || 0;
+          for (var i = 0; i < lines.length; i++) {
+            lines[i].hidden = i >= visible;
+          }
+          FkStepPlayer.applyHighlights(canvas, step.highlights);
+          void prevIndex; /* unused here; real tools may animate transitions */
+        },
+        onConcept: function (key) {
+          /* optional hook: real tools might log usage here */
+          void key;
+        }
       });
     }
 
-    FkStepPlayer.mount(document.getElementById("demo-player"), DEMO_SCRIPT, {
-      /* The render callback is the domain's whole job:
-         interpret payload, draw the canvas, optionally apply highlights. */
-      render: function (step, index, prevIndex) {
-        var visible = (step.payload && step.payload.visibleLines) || 0;
-        for (var i = 0; i < lines.length; i++) {
-          lines[i].hidden = i >= visible;
-        }
-        FkStepPlayer.applyHighlights(canvas, step.highlights);
-        void prevIndex; /* unused here; real tools may animate transitions */
-      },
-      onConcept: function (key) {
-        /* optional hook: real tools might log usage here */
-        void key;
-      }
-    });
+    wire("demo-canvas", "demo-player", DEMO_SCRIPT);
+    wire("demo-canvas-2", "demo-player-2", DEMO_SCRIPT_2);
   });
   </script>
 

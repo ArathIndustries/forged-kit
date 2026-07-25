@@ -107,8 +107,17 @@ const player = FkStepPlayer.mount(containerEl, script, {
   if that function exists. Single-`$` delimiters are not enabled.
 * Keyboard: ArrowLeft / ArrowRight navigate document-wide, except when focus is in
   an input, textarea, select, or contenteditable element, or a modifier key is held.
+  One shared document listener serves every mounted player; with several players on
+  a page, exactly one navigates per keypress. Routing order: the player whose
+  container contains the event target; otherwise the active player — the last one
+  whose container received a pointerdown or focusin; otherwise the first-mounted
+  player.
 * Returned controller: `{ goTo(i), next(), prev(), index(), step(), destroy() }`.
-  `destroy()` removes the key listener, the container attribute, and the chrome.
+  `destroy()` deregisters the player from the shared key listener (the listener
+  itself is removed when the last player deregisters), removes the container's
+  activation listeners, hands active status to the first remaining player (or
+  none), and removes the container attribute and the chrome. Repeated calls are
+  no-ops.
 
 ### Highlight helper
 
@@ -143,5 +152,7 @@ degrades to a steady focus-style ring, reveal to instant visibility.
 
 `player-demo.html` exercises the full contract with a canned 5-step script (solving
 `2x + 3 = 11`) and a div-grid canvas addressed via `data-fk-target` — no domain
-engine involved. It is the copy-paste starting point for wiring a tool to the player.
+engine involved. A second canned 3-step script mounts a second player on the same
+page to exercise the multi-player keyboard routing. It is the copy-paste starting
+point for wiring a tool to the player.
 Live: <https://arathindustries.github.io/forged-kit/player-demo.html>

@@ -25,12 +25,12 @@ Provenance paths are relative to `portfolio-website/src/`.
 | `--fk-card-bg-tint` | `rgba(255,136,0,0.02)` | `app/forged/tools/page.tsx` card `bg-[rgba(255,136,0,0.02)]` |
 | `--fk-text` | `#e0e0e0` | `app/globals.css` `:root --foreground` |
 | `--fk-text-dim` | `#9ca3af` | Tailwind `text-gray-400`, used site-wide for body copy |
-| `--fk-text-faint` | `rgba(255,255,255,0.35)` | `app/globals.css` `.white-neon` color |
+| `--fk-text-faint` | `rgba(255,255,255,0.46)` | `app/globals.css` `.white-neon` color (upstream `0.35`; raised 2026-07-25 to the WCAG 4.5:1 floor — see "Contrast divergence" below) |
 | `--fk-accent` | `#FF8800` | `app/globals.css` `:root --neon` |
 | `--fk-accent-deep` | `#994400` | `app/globals.css` `:root --neon-deep` |
 | `--fk-accent-rgb` | `255, 136, 0` | `app/globals.css` `:root --neon-r/g/b` |
-| `--fk-accent-dim` | `rgba(255,136,0,0.7)` | `app/forged/tools/page.tsx` chip `color` |
-| `--fk-accent-faint` | `rgba(255,136,0,0.35)` | `components/Footer.tsx` copyright color |
+| `--fk-accent-dim` | `rgba(255,136,0,0.73)` | `app/forged/tools/page.tsx` chip `color` (upstream `0.7`; raised 2026-07-25 — see "Contrast divergence" below) |
+| `--fk-accent-faint` | `rgba(255,136,0,0.71)` | `components/Footer.tsx` copyright color (upstream `0.35`; raised 2026-07-25 — see "Contrast divergence" below) |
 | `--fk-border-neutral` | `rgba(255,255,255,0.06)` | `app/globals.css` `.neon-card` border |
 | `--fk-border-faint` | `rgba(255,136,0,0.08)` | `components/Header.tsx` `borderBottom` |
 | `--fk-border-soft` | `rgba(255,136,0,0.12)` | `app/forged/tools/page.tsx` card border |
@@ -58,6 +58,20 @@ Fonts: the kit ships no webfont. On a static Pages site the stacks resolve to In
 JetBrains Mono only if the tool loads them itself (self-hosted or Google Fonts `<link>`);
 otherwise system-ui / ui-monospace render. Both outcomes are acceptable; the mono/sans
 split carries the brand more than the exact face.
+
+## Contrast divergence (2026-07-25)
+
+Three text-token alphas diverge from the upstream site values on purpose. The upstream
+figures fail WCAG 2.1 AA (4.5:1) for the small text they color in the kit: `--fk-text-faint`
+0.35 computed 3.09:1 on the header band, `--fk-accent-faint` 0.35 computed 1.86:1 on the
+page, `--fk-accent-dim` 0.7 computed 4.44:1 on chip fill. The kit values (0.46 / 0.71 /
+0.73) are the measured floors that clear 4.5:1 over every dark backdrop those tokens ship
+on across the three consumer tools — chip fill on the page, on `.fk-card`, on the card
+tint, and on `#0d0b0a` panels; footer text on `--fk-bg` and on `--fk-surface`. The
+upstream site (arath.site) has not been changed; if it adopts these floors, restore the
+provenance rows above to plain references. Ratios are flat-composite computations —
+`backdrop-filter` blur under the sticky header can composite lower with bright content
+scrolled beneath (analytic bound ≈4.0:1); treat the header figure as at-rest.
 
 ## Component class API
 
