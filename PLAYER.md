@@ -112,12 +112,35 @@ const player = FkStepPlayer.mount(containerEl, script, {
   container contains the event target; otherwise the active player — the last one
   whose container received a pointerdown or focusin; otherwise the first-mounted
   player.
+* Registry sweep (self-healing, added 2026-07-28): before registering a mount and
+  before routing any arrow keypress, the shared router evicts registrations whose
+  container is no longer document-connected (`Node.isConnected`; falls back to
+  `document.documentElement.contains`, and never evicts when connectivity is
+  undeterminable). A mount into a container that already hosts a player also
+  evicts that container's previous registration. Consequence: a player torn down
+  externally (container removed or replaced via a parent's `innerHTML`) without
+  `destroy()`, or shadowed by a re-mount without `destroy()`, cannot capture or
+  dead-end arrow keys — live players keep keyboard routing, and the document
+  listener detaches once no live registration remains.
 * Returned controller: `{ goTo(i), next(), prev(), index(), step(), destroy() }`.
   `destroy()` deregisters the player from the shared key listener (the listener
   itself is removed when the last player deregisters), removes the container's
   activation listeners, hands active status to the first remaining player (or
   none), and removes the container attribute and the chrome. Repeated calls are
   no-ops.
+
+### Teardown — call destroy(), do not rely on the sweep
+
+`destroy()` is the contract's only correct teardown. Call it **before** removing
+or replacing the player's container (including any `parent.innerHTML = ...` that
+contains it) and **before** mounting a second player into the same container.
+The registry sweep only repairs *keyboard routing* after an incorrect teardown;
+it does not neutralize the abandoned controller. A controller whose container
+was re-mounted over still responds to direct `goTo`/`next`/`prev` calls by
+writing `data-fk-step-active` and invoking its old render callback; a controller
+whose container left the document still mutates its detached nodes if called.
+Drop all references to a controller after external teardown, or avoid the
+situation entirely by destroying first.
 
 ### Highlight helper
 
@@ -156,3 +179,14 @@ engine involved. A second canned 3-step script mounts a second player on the sam
 page to exercise the multi-player keyboard routing. It is the copy-paste starting
 point for wiring a tool to the player.
 Live: <https://arathindustries.github.io/forged-kit/player-demo.html>
+
+## Test harness
+
+`tests/player_tests.js` — Node smoke harness (no browser, no dependencies; fake
+DOM covering only the surface the player touches). Run `node tests/player_tests.js`;
+`FK_PLAYER_PATH=<file>` points it at an alternate player build. Scenarios: S1–S8
+cover shared-router behavior (mount/activation/destroy ordering, listener
+attach/detach hygiene, tier routing); S9–S11 cover the registry sweep
+(double-mount without destroy, external innerHTML teardown without destroy,
+leaked-entry eviction on the next mount). 38 assertions; exits non-zero on any
+failure.
