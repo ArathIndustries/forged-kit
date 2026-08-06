@@ -115,3 +115,20 @@ step-by-step solutions present them through the shared step player:
 StepScript JSON document. Contract spec, script format, player API, and the
 `fk-hl-*` highlight classes: **[PLAYER.md](PLAYER.md)**. End-to-end reference page:
 [`player-demo.html`](player-demo.html).
+
+## Favicon registry
+
+One vector mark per property, all on the same geometry: 32×32 viewBox, near-black
+rounded square (`#030201`, rx 6), single accent-orange (`#FF8800`) motif drawn at
+stroke-width 2.5. Tag convention (every page, after `<title>`):
+`<link rel="icon" type="image/svg+xml" href="favicon.svg">` (relative to the page).
+
+| Property | Motif | File | Since |
+|---|---|---|---|
+| statics-tutor | truss triangle with node dots | `favicon.svg` (repo root) | 2026-07-25 |
+| lp-lab | feasible-region polygon, optimum vertex dot | `favicon.svg` (repo root) | 2026-08-06 |
+| diffeq-tutor | series sigma | `favicon.svg` (repo root) | 2026-08-06 |
+| arathindustries.com | site brand icon (`favicon.ico`, Next.js `src/app/`) | portfolio-website repo | pre-2026-07 |
+
+Not yet marked: modulab, wdwtwa-site (its favicon-404 polish item rides the deferred
+wdwtwa batch). New tools copy any of the three SVGs above and swap the motif path.
